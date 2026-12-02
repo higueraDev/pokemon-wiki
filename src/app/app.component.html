@@ -88,9 +88,11 @@
           (ngModelChange)="update()"
         >
           <option value="">All types</option>
-          <option *ngFor="let t of types" [value]="t">
-            {{ t | titlecase }}
-          </option>
+          @for (t of types; track t) {
+            <option [value]="t">
+              {{ t | titlecase }}
+            </option>
+          }
         </select></label
       ><label class="select-wrap sort"
         ><span>SORT BY</span
@@ -110,86 +112,86 @@
         {{ filtered.length }} Pokémon
         {{ favoritesOnly ? "in your favorites" : "to discover" }}
       </p>
-      <button
-        *ngIf="query || type || favoritesOnly"
-        class="clear"
-        (click)="reset()"
-      >
-        Reset filters ×</button
-      ><span class="region-label">KANTO REGION <span>●</span></span>
+      @if (query || type || favoritesOnly) {
+        <button class="clear" (click)="reset()">Reset filters ×</button>
+      }
+      <span class="region-label">KANTO REGION <span>●</span></span>
     </div>
-    <p *ngIf="notice" role="status" class="notice">{{ notice }}</p>
+    @if (notice) {
+      <p role="status" class="notice">{{ notice }}</p>
+    }
     <div class="pokemon-grid">
-      <article
-        *ngFor="let p of filtered | slice: 0 : limit; trackBy: trackPokemon"
-        class="pokemon-card"
-        [attr.data-type]="p.types[0]"
-      >
-        <button
-          class="favorite"
-          [class.saved]="favorites.has(p.id)"
-          [attr.aria-label]="
-            (favorites.has(p.id) ? 'Remove ' : 'Save ') +
-            p.name +
-            (favorites.has(p.id) ? ' from favorites' : ' to favorites')
-          "
-          [attr.aria-pressed]="favorites.has(p.id)"
-          (click)="toggleFavorite(p)"
-        >
-          {{ favorites.has(p.id) ? "♥" : "♡" }}</button
-        ><button
-          class="card-open"
-          (click)="open(p)"
-          [attr.aria-label]="'View ' + p.name + ' details'"
-        >
-          <span class="card-number">#{{ number(p.id) }}</span>
-          <div class="image-stage">
-            <span class="card-orbit"></span
-            ><img
-              [src]="'assets/pokemon/' + p.id + '.png'"
-              [alt]="p.name"
-              width="220"
-              height="220"
-              loading="lazy"
-            />
-          </div>
-          <div class="card-info">
-            <h3>{{ p.name | titlecase }}</h3>
-            <span class="card-arrow">↗</span>
-            <div class="types">
-              <span
-                *ngFor="let t of p.types"
-                class="type-badge"
-                [attr.data-type]="t"
-                >{{ t }}</span
-              >
+      @for (p of filtered | slice: 0 : limit; track trackPokemon($index, p)) {
+        <article class="pokemon-card" [attr.data-type]="p.types[0]">
+          <button
+            class="favorite"
+            [class.saved]="favorites.has(p.id)"
+            [attr.aria-label]="
+              (favorites.has(p.id) ? 'Remove ' : 'Save ') +
+              p.name +
+              (favorites.has(p.id) ? ' from favorites' : ' to favorites')
+            "
+            [attr.aria-pressed]="favorites.has(p.id)"
+            (click)="toggleFavorite(p)"
+          >
+            {{ favorites.has(p.id) ? "♥" : "♡" }}</button
+          ><button
+            class="card-open"
+            (click)="open(p)"
+            [attr.aria-label]="'View ' + p.name + ' details'"
+          >
+            <span class="card-number">#{{ number(p.id) }}</span>
+            <div class="image-stage">
+              <span class="card-orbit"></span
+              ><img
+                [src]="'assets/pokemon/' + p.id + '.png'"
+                [alt]="p.name"
+                width="220"
+                height="220"
+                loading="lazy"
+              />
             </div>
-          </div>
+            <div class="card-info">
+              <h3>{{ p.name | titlecase }}</h3>
+              <span class="card-arrow">↗</span>
+              <div class="types">
+                @for (t of p.types; track t) {
+                  <span class="type-badge" [attr.data-type]="t">{{ t }}</span>
+                }
+              </div>
+            </div>
+          </button>
+        </article>
+      }
+    </div>
+    @if (filtered.length === 0) {
+      <div class="empty">
+        <span>⌕</span>
+        <h3>
+          {{
+            favoritesOnly && !query && !type
+              ? "Your adventure starts here."
+              : "No Pokémon found."
+          }}
+        </h3>
+        <p>
+          {{
+            favoritesOnly && !query && !type
+              ? "Tap a heart on any Pokémon to build your collection."
+              : "Try another name, number, or type."
+          }}
+        </p>
+        <button class="primary" (click)="reset()">Explore all Pokémon ↗</button>
+      </div>
+    }
+    @if (filtered.length > limit) {
+      <div class="load-more">
+        <p>Showing {{ limit }} of {{ filtered.length }}</p>
+        <button (click)="limit = limit + 24">
+          Discover more <span>↓</span>
         </button>
-      </article>
-    </div>
-    <div class="empty" *ngIf="filtered.length === 0">
-      <span>⌕</span>
-      <h3>
-        {{
-          favoritesOnly && !query && !type
-            ? "Your adventure starts here."
-            : "No Pokémon found."
-        }}
-      </h3>
-      <p>
-        {{
-          favoritesOnly && !query && !type
-            ? "Tap a heart on any Pokémon to build your collection."
-            : "Try another name, number, or type."
-        }}
-      </p>
-      <button class="primary" (click)="reset()">Explore all Pokémon ↗</button>
-    </div>
-    <div class="load-more" *ngIf="filtered.length > limit">
-      <p>Showing {{ limit }} of {{ filtered.length }}</p>
-      <button (click)="limit = limit + 24">Discover more <span>↓</span></button>
-    </div>
+      </div>
+    }
   </section>
   <section class="closing">
     <span class="pokeball"></span>
@@ -211,8 +213,8 @@
   (close)="restoreFocus()"
   aria-labelledby="detail-title"
 >
-  <ng-container *ngIf="selected as p"
-    ><button
+  @if (selected; as p) {
+    <button
       class="close-dialog"
       (click)="close()"
       aria-label="Close Pokémon details"
@@ -232,12 +234,9 @@
       <p class="eyebrow">{{ p.genus }}</p>
       <h2 id="detail-title">{{ p.name | titlecase }}</h2>
       <div class="types">
-        <span
-          *ngFor="let t of p.types"
-          class="type-badge"
-          [attr.data-type]="t"
-          >{{ t }}</span
-        >
+        @for (t of p.types; track t) {
+          <span class="type-badge" [attr.data-type]="t">{{ t }}</span>
+        }
       </div>
       <p class="description">{{ p.description }}</p>
       <dl>
@@ -255,16 +254,18 @@
         </div>
       </dl>
       <h3>Base stats</h3>
-      <div class="stat" *ngFor="let stat of p.stats">
-        <span>{{ statName(stat.name) }}</span
-        ><b>{{ stat.value }}</b
-        ><meter
-          min="0"
-          max="255"
-          [value]="stat.value"
-          [attr.aria-label]="statName(stat.name)"
-        ></meter>
-      </div>
+      @for (stat of p.stats; track stat) {
+        <div class="stat">
+          <span>{{ statName(stat.name) }}</span
+          ><b>{{ stat.value }}</b
+          ><meter
+            min="0"
+            max="255"
+            [value]="stat.value"
+            [attr.aria-label]="statName(stat.name)"
+          ></meter>
+        </div>
+      }
       <button
         class="primary save-detail"
         (click)="toggleFavorite(p)"
@@ -274,6 +275,6 @@
           favorites.has(p.id) ? "♥ Saved to favorites" : "♡ Save to favorites"
         }}
       </button>
-    </div></ng-container
-  >
+    </div>
+  }
 </dialog>

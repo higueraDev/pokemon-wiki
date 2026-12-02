@@ -1,4 +1,9 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { POKEMON } from './pokemon-data';
 
 type Pokemon = (typeof POKEMON)[number];
@@ -6,6 +11,8 @@ type Pokemon = (typeof POKEMON)[number];
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class AppComponent {
   @ViewChild('detail') detail: ElementRef<HTMLDialogElement>;
