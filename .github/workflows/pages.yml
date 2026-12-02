@@ -23,7 +23,7 @@ jobs:
       - run: npm run build:pages
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/pokemon-wiki
+          path: dist/pokemon-wiki/browser
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
